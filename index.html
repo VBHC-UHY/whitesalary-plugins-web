@@ -1109,16 +1109,18 @@ class SampleNetworkPlugin(Plugin):
           .replace(/'/g, '&#39;');
       }
 
-      // Theme toggle (default light indigo-violet matching original identity)
-      function applyTheme(theme) {
+      // Theme toggle (always default to bright indigo-violet light mode; only persist explicit user toggle)
+      function applyTheme(theme, persist) {
         document.documentElement.setAttribute('data-theme', theme);
         $('theme-toggle').innerHTML = iconSvg(theme === 'dark' ? 'sun' : 'moon', 'svg-ic');
-        try { localStorage.setItem('ws_market_theme', theme); } catch (_) {}
+        if (persist) {
+          try { localStorage.setItem('ws_market_theme_v2', theme); } catch (_) {}
+        }
       }
-      const savedTheme = (() => { try { return localStorage.getItem('ws_market_theme'); } catch (_) { return null; } })();
-      applyTheme(savedTheme || 'light');
+      const savedTheme = (() => { try { return localStorage.getItem('ws_market_theme_v2'); } catch (_) { return null; } })();
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
       $('theme-toggle').addEventListener('click', () => {
-        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
       });
 
       function switchTab(tabName) {
