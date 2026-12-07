@@ -1,707 +1,1296 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>白的插件市场 - 提交插件</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        [x-cloak] { display: none !important; }
-        .gradient-bg {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        .card-shadow {
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>白 · 插件市场 — 在线提交与开发者中心</title>
+  <meta name="description" content="White Salary（白）插件在线提交平台、实时审核队列与社区开发者中心。">
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --bg-subtle: #eef2f8;
+      --surface: #ffffff;
+      --surface-elevated: rgba(255, 255, 255, 0.86);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Cascadia Code", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-subtle: #111827;
+      --surface: #131c31;
+      --surface-elevated: rgba(19, 28, 49, 0.86);
+      --border: #23304c;
+      --border-strong: #33456b;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-hover: #a5b4fc;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(129, 140, 248, 0.35);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.3);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.3);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(248, 113, 113, 0.3);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.16);
+      --purple-border: rgba(167, 139, 250, 0.35);
+      --code-bg: #070c17;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(900px 420px at 12% -6%, rgba(79, 70, 229, 0.10), transparent 60%),
+        radial-gradient(760px 380px at 90% 0%, rgba(8, 145, 178, 0.09), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link:hover { background: var(--bg-subtle); color: var(--text); }
+    .nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Container & Hero */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, #4f46e5, #0891b2, #38bdf8);
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      max-width: 680px;
+    }
+
+    /* Main Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Layout Panels */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .req { color: var(--red); margin-left: 2px; }
+    .hint { font-size: 11.5px; color: var(--text-muted); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+    .textarea { resize: vertical; min-height: 74px; }
+    .code-editor {
+      width: 100%;
+      min-height: 360px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+      tab-size: 4;
+    }
+    .code-editor:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Checkboxes / Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-chip input { accent-color: var(--accent); }
+    .check-chip.warn {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    /* Template Strip */
+    .tpl-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    /* Pre-flight Checklist */
+    .check-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12.5px;
+    }
+    .check-box.ok {
+      border-color: var(--green-border);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .check-box.bad {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .check-list {
+      margin-top: 6px;
+      margin-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Alert / Result Banner */
+    .banner {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.success {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .banner.error {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* Collapsible Admin Box */
+    details.admin-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg);
+      font-size: 12.5px;
+    }
+    details.admin-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Queue & Developer Cards */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-open { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge-merged { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
+    .badge-closed { background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border); }
+    .badge-admin { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .badge-ok { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+
+    .dev-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .dev-grid { grid-template-columns: 1fr; } }
+
+    .guide-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    .footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a:hover { color: var(--accent); }
+  </style>
 </head>
-<body class="min-h-screen bg-gray-50">
-    <div x-data="pluginSubmit()" class="min-h-screen">
-        <!-- 顶部横幅 -->
-        <div class="gradient-bg text-white py-12 px-4">
-            <div class="max-w-4xl mx-auto text-center">
-                <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-2xl mb-4">
-                    <span class="text-5xl">🏪</span>
-                </div>
-                <h1 class="text-4xl font-bold mb-2">白的插件市场</h1>
-                <p class="text-white/80 text-lg">提交你的插件，与所有白的用户分享</p>
-                
-                <!-- 跳转链接 -->
-                <div class="flex justify-center gap-4 mt-6">
-                    <a href="https://whitesalary-plugins-view.vercel.app" target="_blank"
-                       class="bg-white/20 hover:bg-white/30 backdrop-blur rounded-xl px-5 py-2.5 flex items-center gap-2 transition-all">
-                        <span>👀</span>
-                        <span>浏览所有插件</span>
-                    </a>
-                    <a href="https://github.com/VBHC-UHY/whitesalary-plugins" target="_blank"
-                       class="bg-white/10 hover:bg-white/20 backdrop-blur rounded-xl px-5 py-2.5 flex items-center gap-2 transition-all">
-                        <span>📂</span>
-                        <span>GitHub</span>
-                    </a>
-                    <a href="#" onclick="document.getElementById('dev-platform').scrollIntoView({behavior:'smooth'});return false;"
-                       class="bg-white/10 hover:bg-white/20 backdrop-blur rounded-xl px-5 py-2.5 flex items-center gap-2 transition-all">
-                        <span>👨‍💻</span>
-                        <span>开发者中心</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-        
-        <!-- 主内容 -->
-        <div class="max-w-4xl mx-auto px-4 -mt-8 pb-12">
-            <div class="bg-white rounded-2xl card-shadow overflow-hidden">
-                <!-- 步骤指示器 -->
-                <div class="bg-gray-50 px-6 py-4 border-b flex items-center justify-center gap-4">
-                    <div class="flex items-center gap-2" :class="step >= 1 ? 'text-purple-600' : 'text-gray-400'">
-                        <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" 
-                              :class="step >= 1 ? 'bg-purple-600 text-white' : 'bg-gray-200'">1</span>
-                        <span class="font-medium">基本信息</span>
-                    </div>
-                    <div class="w-12 h-0.5" :class="step >= 2 ? 'bg-purple-600' : 'bg-gray-200'"></div>
-                    <div class="flex items-center gap-2" :class="step >= 2 ? 'text-purple-600' : 'text-gray-400'">
-                        <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
-                              :class="step >= 2 ? 'bg-purple-600 text-white' : 'bg-gray-200'">2</span>
-                        <span class="font-medium">功能描述</span>
-                    </div>
-                    <div class="w-12 h-0.5" :class="step >= 3 ? 'bg-purple-600' : 'bg-gray-200'"></div>
-                    <div class="flex items-center gap-2" :class="step >= 3 ? 'text-purple-600' : 'text-gray-400'">
-                        <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
-                              :class="step >= 3 ? 'bg-purple-600 text-white' : 'bg-gray-200'">3</span>
-                        <span class="font-medium">插件代码</span>
-                    </div>
-                </div>
-                
-                <!-- 表单内容 -->
-                <div class="p-6">
-                    <!-- 步骤1：基本信息 -->
-                    <div x-show="step === 1" x-transition>
-                        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                            <span class="text-2xl">📝</span> 基本信息
-                        </h2>
-                        <!-- 简要说明 -->
-                        <div class="bg-purple-50 rounded-lg px-4 py-2 mb-4 text-sm text-purple-700">
-                            💡 <b>带 * 为必填</b>。插件ID用于文件夹命名，名称是用户看到的标题。
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    插件ID <span class="text-red-500">*</span>
-                                </label>
-                                <input type="text" x-model="form.id" placeholder="如：daily_fortune、dice_roll"
-                                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                <p class="text-xs text-gray-400 mt-1">小写字母+数字+下划线，字母开头</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    插件名称 <span class="text-red-500">*</span>
-                                </label>
-                                <input type="text" x-model="form.cn_name" placeholder="如：每日运势、骰子插件"
-                                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                <p class="text-xs text-gray-400 mt-1">显示在插件市场的中文名称</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    作者名称 <span class="text-red-500">*</span>
-                                </label>
-                                <input type="text" x-model="form.author" placeholder="你的昵称或ID"
-                                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">版本号</label>
-                                <input type="text" x-model="form.version" placeholder="1.0.0"
-                                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                <p class="text-xs text-gray-400 mt-1">格式：主版本.次版本.修订号</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">分类</label>
-                                <select x-model="form.category"
-                                        class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                    <optgroup label="🎯 热门分类">
-                                        <option value="娱乐游戏">🎮 娱乐游戏</option>
-                                        <option value="实用工具">🛠️ 实用工具</option>
-                                        <option value="社交互动">💬 社交互动</option>
-                                        <option value="AI增强">🤖 AI增强</option>
-                                    </optgroup>
-                                    <optgroup label="📺 媒体内容">
-                                        <option value="音乐音频">🎵 音乐音频</option>
-                                        <option value="图片处理">🖼️ 图片处理</option>
-                                        <option value="视频相关">📹 视频相关</option>
-                                        <option value="媒体综合">📺 媒体综合</option>
-                                    </optgroup>
-                                    <optgroup label="📰 信息资讯">
-                                        <option value="新闻资讯">📰 新闻资讯</option>
-                                        <option value="天气日历">🌤️ 天气日历</option>
-                                        <option value="网络搜索">🔍 网络搜索</option>
-                                        <option value="翻译语言">🌐 翻译语言</option>
-                                    </optgroup>
-                                    <optgroup label="⚡ 效率提升">
-                                        <option value="自动化">⚡ 自动化</option>
-                                        <option value="提醒备忘">⏰ 提醒备忘</option>
-                                        <option value="数据处理">📊 数据处理</option>
-                                        <option value="开发工具">💻 开发工具</option>
-                                    </optgroup>
-                                    <optgroup label="🎲 趣味休闲">
-                                        <option value="占卜算命">🔮 占卜算命</option>
-                                        <option value="趣味恶搞">🃏 趣味恶搞</option>
-                                        <option value="角色扮演">🎭 角色扮演</option>
-                                        <option value="抽奖随机">🎰 抽奖随机</option>
-                                    </optgroup>
-                                    <optgroup label="🏠 生活服务">
-                                        <option value="生活服务">🏠 生活服务</option>
-                                        <option value="学习教育">📚 学习教育</option>
-                                        <option value="财务金融">💰 财务金融</option>
-                                        <option value="健康运动">💪 健康运动</option>
-                                    </optgroup>
-                                    <optgroup label="👥 群组管理">
-                                        <option value="群管理">👮 群管理</option>
-                                        <option value="数据统计">📈 数据统计</option>
-                                        <option value="群互动">🎉 群互动</option>
-                                    </optgroup>
-                                    <optgroup label="🔧 其他">
-                                        <option value="系统管理">⚙️ 系统管理</option>
-                                        <option value="其他">📦 其他</option>
-                                    </optgroup>
-                                </select>
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    简短介绍 <span class="text-red-500">*</span>
-                                </label>
-                                <input type="text" x-model="form.description" placeholder="如：每天生成个性化运势预测，包含爱情、财运、事业等多维度"
-                                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                <p class="text-xs text-gray-400 mt-1">一句话概括插件功能，显示在列表中</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 步骤2：功能描述 -->
-                    <div x-show="step === 2" x-transition x-cloak>
-                        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                            <span class="text-2xl">✨</span> 功能描述
-                        </h2>
-                        <!-- 简要说明 -->
-                        <div class="bg-green-50 rounded-lg px-4 py-2 mb-4 text-sm text-green-700">
-                            💡 这些信息会显示在插件详情页，帮助用户了解如何使用。<b>都是选填</b>，但填写完整更容易被用户安装。
-                        </div>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">详细介绍</label>
-                                <textarea x-model="form.full_description" rows="3" placeholder="详细描述插件能做什么、有什么特点、适合什么场景使用..."
-                                          class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all"></textarea>
-                                <p class="text-xs text-gray-400 mt-1">比简短介绍更详细的说明，不填则使用简短介绍</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">功能特色</label>
-                                <textarea x-model="form.features_text" rows="4" placeholder="🎲 支持多种骰子类型（D4/D6/D8/D10/D12/D20）&#10;🔢 可以同时投掷多个骰子&#10;📊 自动统计和计算结果"
-                                          class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all font-mono text-sm"></textarea>
-                                <p class="text-xs text-gray-400 mt-1">每行一个特色功能，建议加emoji更直观</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">使用方法</label>
-                                <textarea x-model="form.usage" rows="2" placeholder="对白说「今日运势」「帮我算一卦」等即可触发，白会返回详细的运势分析"
-                                          class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all"></textarea>
-                                <p class="text-xs text-gray-400 mt-1">告诉用户怎么触发这个插件、会得到什么结果</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">触发命令</label>
-                                <input type="text" x-model="form.commands_text" placeholder="今日运势, 运势, 算卦, 今天运气怎么样"
-                                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                <p class="text-xs text-gray-400 mt-1">用逗号分隔，用户说这些话会触发插件</p>
-                            </div>
-                            <div class="bg-indigo-50 rounded-xl p-4 border border-indigo-100">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">插件角色</label>
-                                <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
-                                    <label class="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-indigo-100">
-                                        <input type="checkbox" value="interceptor" x-model="form.roles">
-                                        <span>抢答/拦截</span>
-                                    </label>
-                                    <label class="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-indigo-100">
-                                        <input type="checkbox" value="rewriter" x-model="form.roles">
-                                        <span>改写回复</span>
-                                    </label>
-                                    <label class="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-indigo-100">
-                                        <input type="checkbox" value="tool_provider" x-model="form.roles">
-                                        <span>提供工具</span>
-                                    </label>
-                                    <label class="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-indigo-100">
-                                        <input type="checkbox" value="observer" x-model="form.roles">
-                                        <span>只观察学习</span>
-                                    </label>
-                                </div>
-                                <p class="text-xs text-indigo-500 mt-2">旧插件可以继续不填；新插件建议只勾实际需要的角色，避免无意义抢答或改写。</p>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">适用平台</label>
-                                    <input type="text" x-model="form.platforms_text" placeholder="all, qq, desktop, bilibili, qzone, server"
-                                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                    <p class="text-xs text-gray-400 mt-1">多个值用逗号或换行分隔；不确定就填 all。</p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">权限提示</label>
-                                    <input type="text" x-model="form.permissions_text" placeholder="owner, admin, network, filesystem, screenshot"
-                                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                    <p class="text-xs text-gray-400 mt-1">用于安装前提示，不会绕过运行时权限检查。</p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">依赖服务</label>
-                                    <input type="text" x-model="form.requires_service_text" placeholder="napcat, comfyui, siliconflow, browser"
-                                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Python 依赖</label>
-                                    <input type="text" x-model="form.dependencies_text" placeholder="httpx, pillow, beautifulsoup4"
-                                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">资源文件路径</label>
-                                <textarea x-model="form.assets_text" rows="2" placeholder="assets/icon.png&#10;prompts/system.md&#10;docs/help.md"
-                                          class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all font-mono text-sm"></textarea>
-                                <p class="text-xs text-gray-400 mt-1">资源路径必须在插件目录内部。网页表单会记录路径；带文件内容的自动上传可走 API 的 files 字段或本地同步工具。</p>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">更新日志</label>
-                                    <input type="text" x-model="form.changelog" placeholder="v1.0.0 - 初始版本"
-                                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">注意事项</label>
-                                    <input type="text" x-model="form.notes" placeholder="如：需要联网、仅供娱乐参考等"
-                                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 步骤3：插件代码 -->
-                    <div x-show="step === 3" x-transition x-cloak>
-                        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                            <span class="text-2xl">💻</span> 插件代码 <span class="text-red-500">*</span>
-                        </h2>
-                        <!-- 简要说明 -->
-                        <div class="bg-blue-50 rounded-lg px-4 py-2 mb-4 text-sm text-blue-700">
-                            💡 点击<b>「加载模板」</b>获取标准代码结构，然后修改其中的逻辑。代码必须继承 <code class="bg-blue-100 px-1 rounded">Plugin</code> 并导出 <code class="bg-blue-100 px-1 rounded">Plugin = 类名</code>。
-                        </div>
-                        <div class="relative">
-                            <div class="absolute top-2 right-2 z-10">
-                                <button @click="loadTemplate()" class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg text-sm hover:bg-purple-200 transition-colors font-medium">
-                                    📄 加载模板
-                                </button>
-                            </div>
-                            <textarea x-model="form.code" rows="20" placeholder="# 在这里粘贴你的 plugin.py 代码...&#10;# 点击右上角「加载模板」获取标准结构"
-                                      class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all font-mono text-sm bg-gray-900 text-green-400"></textarea>
-                        </div>
-                        <div class="mt-3 bg-gray-50 rounded-lg p-3 text-xs text-gray-600">
-                            <b>代码要求：</b>
-                            <span class="inline-flex items-center gap-1 ml-2">✅ 继承 <code class="bg-gray-200 px-1 rounded">Plugin</code></span>
-                            <span class="inline-flex items-center gap-1 ml-2">✅ 定义 <code class="bg-gray-200 px-1 rounded">meta = PluginMeta(...)</code></span>
-                            <span class="inline-flex items-center gap-1 ml-2">✅ 实现 <code class="bg-gray-200 px-1 rounded">on_message()</code> 方法</span>
-                            <span class="inline-flex items-center gap-1 ml-2">✅ 导出 <code class="bg-gray-200 px-1 rounded">Plugin = 类名</code></span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 底部按钮 -->
-                <div class="px-6 py-4 bg-gray-50 border-t flex items-center justify-between">
-                    <button x-show="step > 1" @click="step--" 
-                            class="px-6 py-3 rounded-xl border border-gray-200 text-gray-600 hover:bg-white transition-colors">
-                        ← 上一步
-                    </button>
-                    <div x-show="step === 1"></div>
-                    
-                    <button x-show="step < 3" @click="nextStep()"
-                            class="px-6 py-3 rounded-xl bg-purple-600 text-white hover:bg-purple-700 transition-colors">
-                        下一步 →
-                    </button>
-                    <button x-show="step === 3" @click="submit()" :disabled="submitting"
-                            :class="submitting ? 'bg-gray-400 cursor-wait' : 'bg-green-600 hover:bg-green-700'"
-                            class="px-8 py-3 rounded-xl text-white transition-colors flex items-center gap-2">
-                        <span x-show="submitting" class="animate-spin">⏳</span>
-                        <span x-text="submitting ? '提交中...' : '🚀 提交插件'"></span>
-                    </button>
-                </div>
-            </div>
-            
-            <!-- 提示信息 -->
-            <div class="mt-6 bg-blue-50 rounded-xl p-4 border border-blue-100">
-                <h3 class="font-medium text-blue-800 flex items-center gap-2">
-                    <span>💡</span> 提交须知
-                </h3>
-                <ul class="mt-2 text-sm text-blue-700 space-y-1">
-                    <li>• 插件提交后会自动同步到插件市场</li>
-                    <li>• 请确保代码可正常运行，不包含恶意内容</li>
-                    <li>• 插件ID必须是唯一的，只能包含小写字母、数字和下划线</li>
-                </ul>
-            </div>
-        </div>
-        
-        <!-- Toast 提示 -->
-        <div x-show="toast.show" x-transition x-cloak
-             class="fixed bottom-6 right-6 px-6 py-4 rounded-xl shadow-lg"
-             :class="toast.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'">
-            <span x-text="toast.message"></span>
-        </div>
-        
-        <!-- 成功弹窗 -->
-        <div x-show="showSuccess" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div class="bg-white rounded-2xl p-8 max-w-md text-center">
-                <div class="text-6xl mb-4">🎉</div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">提交成功！</h2>
-                <p class="text-gray-600 mb-6">你的插件已经提交到插件市场，所有用户现在都能看到了！</p>
-                <button @click="showSuccess = false; resetForm()" 
-                        class="px-8 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors">
-                    继续提交
-                </button>
-            </div>
-        </div>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">白</span>
+        <span>白 · 插件市场</span>
+        <span class="brand-tag">开发者与提交</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link" href="https://whitesalary-plugins-view.vercel.app">在线浏览</a>
+        <a class="nav-link active" href="https://whitesalary-plugins-web.vercel.app">提交与开发者中心</a>
+        <a class="nav-link" href="https://github.com/VBHC-UHY/whitesalary-plugins" target="_blank" rel="noopener">数据总仓 ↗</a>
+        <a class="nav-link" href="https://github.com/VBHC-UHY/white-salary" target="_blank" rel="noopener">White Salary ↗</a>
+        <button id="theme-toggle" class="icon-btn" type="button" title="切换浅色/深色主题" aria-label="切换主题">🌙</button>
+      </nav>
     </div>
-    
-    <script>
-    function pluginSubmit() {
-        return {
-            step: 1,
-            submitting: false,
-            showSuccess: false,
-            toast: { show: false, message: '', type: 'success' },
-            form: {
-                id: '',
-                cn_name: '',
-                author: '',
-                version: '1.0.0',
-                category: '娱乐游戏',
-                description: '',
-                full_description: '',
-                features_text: '',
-                usage: '',
-                commands_text: '',
-                roles: ['interceptor', 'rewriter', 'tool_provider'],
-                platforms_text: 'all',
-                permissions_text: '',
-                requires_service_text: '',
-                dependencies_text: '',
-                assets_text: '',
-                changelog: 'v1.0.0 - 初始版本',
-                notes: '',
-                code: ''
-            },
-            
-            showToast(message, type = 'success') {
-                this.toast = { show: true, message, type };
-                setTimeout(() => this.toast.show = false, 3000);
-            },
-            
-            nextStep() {
-                if (this.step === 1) {
-                    if (!this.form.id || !this.form.cn_name || !this.form.author || !this.form.description) {
-                        this.showToast('请填写所有必填项', 'error');
-                        return;
-                    }
-                    if (!/^[a-z][a-z0-9_]*$/.test(this.form.id)) {
-                        this.showToast('插件ID只能包含小写字母、数字和下划线，且必须以字母开头', 'error');
-                        return;
-                    }
-                }
-                this.step++;
-            },
-            
-            loadTemplate() {
-                const className = (this.form.id || 'my_plugin')
-                    .split('_')
-                    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-                    .join('') + 'Plugin';
-                
-                this.form.code = `# -*- coding: utf-8 -*-
-"""
-${this.form.cn_name || '插件名称'}
-描述：${this.form.description || '这个插件做什么'}
-作者：${this.form.author || '你的名字'}
-"""
-import logging
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">插件提交与社区开发者中心</h1>
+          <p class="hero-desc">所有在线提交均默认以 <strong>Pull Request</strong> 进入审核队列，经静态筛查、GitHub Actions <code>validate_plugins.py</code> 与人工审阅合并后，将自动重建索引并同步到浏览站和所有白的控制面板。</p>
+        </div>
+        <a class="btn btn-secondary" href="https://whitesalary-plugins-view.vercel.app">← 返回浏览市场</a>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" role="tab" data-tab="submit">📝 提交插件</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="queue">📋 审核队列</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="developers">👨‍💻 开发者中心与规范</button>
+      </div>
+    </section>
+
+    <!-- TAB 1: Submit Plugin -->
+    <section id="panel-submit" class="tab-panel active">
+      <form id="submit-form" class="workspace" novalidate>
+        <!-- Left column: Metadata -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>1. 插件元数据（config.json）</span>
+            <span class="hint">带 * 为必填</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="f-id">插件 ID <span class="req">*</span></label>
+              <input id="f-id" class="input" type="text" placeholder="如：daily_tip" autocomplete="off">
+              <span class="hint" id="id-status">小写字母开头，仅含小写字母、数字和下划线</span>
+            </div>
+            <div class="field">
+              <label class="label" for="f-cn-name">中文名称 <span class="req">*</span></label>
+              <input id="f-cn-name" class="input" type="text" placeholder="如：每日小贴士">
+            </div>
+            <div class="field">
+              <label class="label" for="f-author">作者名 <span class="req">*</span></label>
+              <input id="f-author" class="input" type="text" placeholder="你的昵称或 GitHub ID">
+            </div>
+            <div class="field">
+              <label class="label" for="f-version">版本号</label>
+              <input id="f-version" class="input" type="text" value="1.0.0" placeholder="1.0.0">
+            </div>
+            <div class="field">
+              <label class="label" for="f-category">分类</label>
+              <select id="f-category" class="select">
+                <option value="实用工具">🔧 实用工具</option>
+                <option value="娱乐游戏">🎮 娱乐游戏</option>
+                <option value="社交互动">💬 社交互动</option>
+                <option value="天气日历">☀️ 天气日历</option>
+                <option value="翻译语言">🌐 翻译语言</option>
+                <option value="新闻资讯">📰 新闻资讯</option>
+                <option value="AI增强">🤖 AI增强</option>
+                <option value="音乐音频">🎵 音乐音频</option>
+                <option value="图片处理">🖼️ 图片处理</option>
+                <option value="自动化">⚡ 自动化</option>
+                <option value="群管理">🛡️ 群管理</option>
+                <option value="其他">📦 其他</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="f-triggers">触发词 / 指令（逗号分隔）</label>
+              <input id="f-triggers" class="input" type="text" placeholder="如：小贴士, 今日提示">
+            </div>
+            <div class="field full">
+              <label class="label" for="f-desc">一句话简介 <span class="req">*</span></label>
+              <input id="f-desc" class="input" type="text" placeholder="简洁说明这个插件能帮白做什么">
+            </div>
+            <div class="field full">
+              <label class="label" for="f-usage">使用说明 / 完整介绍</label>
+              <textarea id="f-usage" class="textarea" placeholder="示例用法、注意事项或特性亮点（可选）"></textarea>
+            </div>
+            <div class="field full">
+              <span class="label">运行角色（Schema v2）</span>
+              <div class="chip-group">
+                <label class="check-chip"><input type="checkbox" name="roles" value="tool_provider" checked> 🔧 提供工具 (tool_provider)</label>
+                <label class="check-chip"><input type="checkbox" name="roles" value="interceptor" checked> ⚡ 消息拦截 (interceptor)</label>
+                <label class="check-chip"><input type="checkbox" name="roles" value="rewriter"> ✏️ 改写回复 (rewriter)</label>
+                <label class="check-chip"><input type="checkbox" name="roles" value="observer"> 👁️ 只观察 (observer)</label>
+              </div>
+            </div>
+            <div class="field full">
+              <span class="label">适用平台</span>
+              <div class="chip-group">
+                <label class="check-chip"><input type="checkbox" name="platforms" value="all" checked> 全平台 (all)</label>
+                <label class="check-chip"><input type="checkbox" name="platforms" value="desktop"> 桌面端 (desktop)</label>
+                <label class="check-chip"><input type="checkbox" name="platforms" value="qq"> QQ (qq)</label>
+              </div>
+            </div>
+            <div class="field full">
+              <span class="label">权限声明（纯本地插件请全部留空）</span>
+              <div class="chip-group">
+                <label class="check-chip warn"><input type="checkbox" name="permissions" value="network"> 联网 (network)</label>
+                <label class="check-chip warn"><input type="checkbox" name="permissions" value="filesystem"> 文件 (filesystem)</label>
+                <label class="check-chip warn"><input type="checkbox" name="permissions" value="database"> 数据库 (database)</label>
+                <label class="check-chip warn"><input type="checkbox" name="permissions" value="threads"> 线程 (threads)</label>
+                <label class="check-chip warn"><input type="checkbox" name="permissions" value="extra_imports"> 第三方库 (extra_imports)</label>
+              </div>
+            </div>
+            <div class="field full">
+              <label class="label" for="f-assets">附加资源文件（可选，如 README.md / assets/icon.png）</label>
+              <input id="f-assets" class="input" type="file" multiple>
+              <span class="hint" id="assets-summary">暂未附加额外文件（单个不超过 240KB）</span>
+            </div>
+            <div class="field full">
+              <label class="check-chip" style="width:fit-content;">
+                <input id="f-allow-update" type="checkbox">
+                <span>允许更新已有同名插件 ID（新建插件请勿勾选）</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Code + Pre-flight Check + Submit -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>2. 插件源码（plugin.py）</span>
+            <span class="hint">必须继承 white_salary.core.plugins.base.Plugin</span>
+          </div>
+          <div class="tpl-strip">
+            <button type="button" class="btn btn-secondary btn-sm" data-tpl="tool">🔧 工具提供模板</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-tpl="interceptor">⚡ 消息拦截模板</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-tpl="observer">👁️ 只观察模板</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-tpl="network">🌐 联网工具模板</button>
+          </div>
+          <textarea id="f-code" class="code-editor" spellcheck="false"></textarea>
+
+          <div id="preflight-box" class="check-box">
+            <strong>静态预检结果：</strong>
+            <ul id="preflight-list" class="check-list"></ul>
+          </div>
+
+          <details class="admin-box">
+            <summary>🔑 维护者直发通道（普通贡献者无需展开）</summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <label class="check-chip" style="width:fit-content;">
+                <input id="f-direct" type="checkbox">
+                <span>直接推送到 main 并刷新索引（跳过 PR）</span>
+              </label>
+              <input id="f-admin-key" class="input" type="password" placeholder="输入服务端配置的 MARKET_ADMIN_KEY" autocomplete="off">
+            </div>
+          </details>
+
+          <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <span class="hint">提交后将在 GitHub 自动发起 PR 并触发 CI 安全校验</span>
+            <button id="submit-btn" class="btn btn-primary" type="submit">🚀 提交审核 PR</button>
+          </div>
+
+          <div id="submit-banner" class="banner" role="alert"></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 2: Submission Queue -->
+    <section id="panel-queue" class="tab-panel">
+      <div class="panel">
+        <div class="panel-title">
+          <span>📋 插件提交审核队列（GitHub Pull Requests）</span>
+          <button id="refresh-queue-btn" class="btn btn-secondary btn-sm" type="button">↻ 刷新队列</button>
+        </div>
+        <p class="hint" style="margin-bottom:14px;">展示仓库 <code>VBHC-UHY/whitesalary-plugins</code> 最近 20 条插件提交与更新 PR；合并到 <code>main</code> 后约 1 分钟内自动同步至浏览站与所有本地白。</p>
+        <div id="queue-list" class="list-stack">
+          <div class="hint">点击「审核队列」即可加载最新 PR 列表...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Developer Center & Guide -->
+    <section id="panel-developers" class="tab-panel">
+      <div class="dev-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span>👨‍💻 社区开发者名录</span>
+            <button id="refresh-devs-btn" class="btn btn-secondary btn-sm" type="button">↻ 刷新</button>
+          </div>
+          <p class="hint" style="margin-bottom:14px;">仅展示公开资料（不再在公开仓库存放任何密码哈希或会话令牌）。</p>
+          <div id="devs-list" class="list-stack">
+            <div class="hint">正在加载开发者名录...</div>
+          </div>
+
+          <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
+            <div class="panel-title" style="margin-bottom:10px;"><span>📖 Plugin v2 开发速查</span></div>
+            <ul style="margin-left:18px;font-size:13px;color:var(--text-secondary);display:flex;flex-direction:column;gap:5px;">
+              <li>继承 <code>from white_salary.core.plugins.base import Plugin, PluginMeta</code>，工具名推荐以 <code>plugin_</code> 开头，避免与白内置工具重名。</li>
+              <li>纯本地插件不要导入 <code>os / sys / subprocess</code>，也不使用 <code>eval / exec / getattr</code>。</li>
+              <li>若需网络请求，请使用 <code>httpx</code> / <code>aiohttp</code> 并在权限中勾选 <code>network</code>。</li>
+              <li>日期格式化请使用 ASCII <code>strftime("%Y-%m-%d")</code> 或 f-string 拼接年月日，避免 Windows 区域编码报错。</li>
+            </ul>
+            <pre class="guide-code">from white_salary.core.plugins.base import Plugin, PluginMeta
+
+class HelloPlugin(Plugin):
+    meta = PluginMeta(
+        name="hello_demo",
+        version="1.0.0",
+        description="示例工具插件",
+        author="your-name",
+        roles=["tool_provider"],
+    )
+
+    def get_tools(self) -&gt; list[dict]:
+        return [{
+            "name": "plugin_hello_demo",
+            "description": "向指定名字打招呼",
+            "parameters": {"type": "object", "properties": {"name": {"type": "string"}}},
+            "handler": self.handle_hello,
+        }]
+
+    async def handle_hello(self, name: str = "主人") -&gt; str:
+        return f"你好呀，{name}！"</pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>✨ 申请加入开发者名录</span></div>
+          <p class="hint" style="margin-bottom:14px;">无需注册密码！提交后会在总仓创建一个公开申请 Issue，维护者确认后将把你加入开发者名录。</p>
+          <form id="apply-form" style="display:flex;flex-direction:column;gap:12px;" novalidate>
+            <div class="field">
+              <label class="label" for="a-username">开发者昵称 <span class="req">*</span></label>
+              <input id="a-username" class="input" type="text" placeholder="2-24 位中文/字母/数字/下划线">
+            </div>
+            <div class="field">
+              <label class="label" for="a-github">GitHub 账号（可选）</label>
+              <input id="a-github" class="input" type="text" placeholder="如：octocat（无需加 @）">
+            </div>
+            <div class="field">
+              <label class="label" for="a-bio">个人简介 / 计划贡献的插件</label>
+              <textarea id="a-bio" class="textarea" placeholder="简单介绍一下自己或想为白开发的插件方向"></textarea>
+            </div>
+            <button id="apply-btn" class="btn btn-primary" type="submit">提交名录申请</button>
+            <div id="apply-banner" class="banner" role="alert"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>White Salary（白）插件在线提交平台 · PR 审核优先 · 公开仓库零密码存储</div>
+    <div class="footer-links">
+      <a href="https://whitesalary-plugins-view.vercel.app">在线浏览站</a>
+      <a href="https://github.com/VBHC-UHY/whitesalary-plugins" target="_blank" rel="noopener">数据总仓</a>
+      <a href="https://github.com/VBHC-UHY/white-salary" target="_blank" rel="noopener">主仓库</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TEMPLATES = {
+        tool: `"""示例工具插件 — 注册一个供白自动调用的工具。"""
+
+from white_salary.core.plugins.base import Plugin, PluginMeta
+
+
+class SampleToolPlugin(Plugin):
+    meta = PluginMeta(
+        name="sample_tool",
+        version="1.0.0",
+        description="向指定对象发送一句温馨问候",
+        author="your-name",
+        roles=["tool_provider"],
+    )
+
+    def get_tools(self) -> list[dict]:
+        return [
+            {
+                "name": "plugin_sample_greet",
+                "description": "生成一句温馨的问候语",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "target": {"type": "string", "description": "问候对象名称"}
+                    },
+                },
+                "handler": self.handle_greet,
+            }
+        ]
+
+    async def handle_greet(self, target: str = "朋友") -> str:
+        name = (target or "朋友").strip()
+        return f"✨ 你好呀，{name}！愿你今天也有好心情~"
+`,
+        interceptor: `"""示例消息拦截插件 — 命中精确关键词时快速回复。"""
+
 from typing import Optional
 
 from white_salary.core.plugins.base import Plugin, PluginMeta
 
-logger = logging.getLogger(__name__)
 
-
-class ${className}(Plugin):
-    """${this.form.cn_name || '插件名称'}"""
-    
+class SampleInterceptorPlugin(Plugin):
     meta = PluginMeta(
-        name="${this.form.id || 'my_plugin'}",
-        version="${this.form.version || '1.0.0'}",
-        author="${this.form.author || '作者'}",
-        description="${this.form.description || '插件描述'}",
-        roles=${JSON.stringify(this.form.roles && this.form.roles.length ? this.form.roles : ['interceptor', 'rewriter', 'tool_provider'])}
+        name="sample_ping",
+        version="1.0.0",
+        description="输入精确指令时快速响应并附带工具能力",
+        author="your-name",
+        roles=["interceptor", "tool_provider"],
     )
-    
-    # 触发关键词
-    TRIGGERS = ["关键词1", "关键词2"]
-    
-    async def on_load(self) -> None:
-        """插件加载时调用"""
-        self.log(f"✅ 插件 {self.meta.name} v{self.meta.version} 已加载")
-    
-    async def on_message(self, message: str, user_id: str, group_id: Optional[str] = None, **kwargs) -> Optional[str]:
-        """
-        处理消息
-        
-        Args:
-            message: 用户发送的消息
-            user_id: 用户ID
-            group_id: 群组ID（如果是群聊）
-            **kwargs: 其他参数（nickname, is_owner 等）
-        
-        Returns:
-            响应文本，或 None 表示不处理
-        """
-        # 检查是否触发
-        if not any(trigger in message for trigger in self.TRIGGERS):
-            return None
-        
-        # 在这里实现你的逻辑
-        return "这是插件的回复！"
 
-    async def on_observe(self, text: str, user_id: str = "", metadata: Optional[dict] = None) -> None:
-        """observer 角色在这里记录/学习消息；不要抢答。"""
+    async def on_message(self, text: str, user_id: str = "") -> Optional[str]:
+        if text.strip() in ("测试插件", "ping插件"):
+            return "🏓 插件运行正常！（纯本地零权限响应）"
         return None
 
-    async def on_reply(self, text: str) -> str:
-        """rewriter 角色可在这里改写 AI 最终回复。"""
-        return text
-
-    def get_tools(self):
-        """tool_provider 角色可在这里注册工具。"""
-        return []
-
-
-# 导出插件类（必须）
-Plugin = ${className}
-`;
-            },
-            
-            resetForm() {
-                this.step = 1;
-                this.form = {
-                    id: '',
-                    cn_name: '',
-                    author: '',
-                    version: '1.0.0',
-                    category: '娱乐游戏',
-                    description: '',
-                    full_description: '',
-                features_text: '',
-                usage: '',
-                commands_text: '',
-                roles: ['interceptor', 'rewriter', 'tool_provider'],
-                platforms_text: 'all',
-                permissions_text: '',
-                requires_service_text: '',
-                dependencies_text: '',
-                assets_text: '',
-                changelog: 'v1.0.0 - 初始版本',
-                notes: '',
-                code: ''
-                };
-            },
-            
-            async submit() {
-                if (!this.form.code) {
-                    this.showToast('请填写插件代码', 'error');
-                    return;
-                }
-                
-                this.submitting = true;
-                
-                try {
-                    const parseList = (value) => (value || '')
-                        .replace(/，/g, ',')
-                        .split(/[\n,]/)
-                        .map(v => v.trim())
-                        .filter(Boolean);
-                    const features = this.form.features_text
-                        .split('\n')
-                        .map(f => f.trim())
-                        .filter(f => f);
-                    
-                    const commands = this.form.commands_text
-                        .split(/[,，]/)
-                        .map(c => c.trim())
-                        .filter(c => c);
-                    const dependencies = parseList(this.form.dependencies_text);
-                    
-                    const res = await fetch('/api/submit', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            id: this.form.id,
-                            cn_name: this.form.cn_name,
-                            author: this.form.author,
-                            version: this.form.version,
-                            category: this.form.category,
-                            description: this.form.description,
-                            full_description: this.form.full_description || this.form.description,
-                            features: features,
-                            usage: this.form.usage,
-                            commands: commands,
-                            roles: this.form.roles,
-                            platforms: parseList(this.form.platforms_text),
-                            permissions: parseList(this.form.permissions_text),
-                            requires_service: parseList(this.form.requires_service_text),
-                            dependencies: dependencies.length ? { python: dependencies } : {},
-                            assets: parseList(this.form.assets_text),
-                            changelog: this.form.changelog,
-                            notes: this.form.notes,
-                            code: this.form.code
-                        })
-                    });
-                    
-                    const data = await res.json();
-                    
-                    if (data.success) {
-                        this.showSuccess = true;
-                    } else {
-                        this.showToast(data.error || '提交失败', 'error');
-                    }
-                } catch (e) {
-                    this.showToast('提交失败: ' + e.message, 'error');
-                } finally {
-                    this.submitting = false;
-                }
+    def get_tools(self) -> list[dict]:
+        return [
+            {
+                "name": "plugin_sample_ping",
+                "description": "检测示例插件是否正常加载",
+                "parameters": {"type": "object", "properties": {}},
+                "handler": self.handle_ping,
             }
+        ]
+
+    async def handle_ping(self) -> str:
+        return "🏓 插件工具调用正常！"
+`,
+        observer: `"""示例只观察插件 — 不抢答、不改写回复，仅在后台统计发言次数。"""
+
+from typing import Any
+
+from white_salary.core.plugins.base import Plugin, PluginMeta
+
+
+class SampleObserverPlugin(Plugin):
+    meta = PluginMeta(
+        name="sample_observer",
+        version="1.0.0",
+        description="以只观察模式记录本次运行期间收到的消息计数",
+        author="your-name",
+        roles=["observer"],
+    )
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._count = 0
+
+    async def on_observe(self, text: str, user_id: str = "", metadata: dict[str, Any] | None = None) -> None:
+        if text.strip():
+            self._count += 1
+`,
+        network: `"""示例联网工具插件 — 声明 network 权限，异步拉取公开接口。"""
+
+import httpx
+
+from white_salary.core.plugins.base import Plugin, PluginMeta
+
+
+class SampleNetworkPlugin(Plugin):
+    meta = PluginMeta(
+        name="sample_net_tool",
+        version="1.0.0",
+        description="通过异步 httpx 查询公开只读接口示例（需勾选 network 权限）",
+        author="your-name",
+        roles=["tool_provider"],
+    )
+
+    def get_tools(self) -> list[dict]:
+        return [
+            {
+                "name": "plugin_sample_net_status",
+                "description": "检查外部公开示例接口是否可达",
+                "parameters": {"type": "object", "properties": {}},
+                "handler": self.handle_check,
+            }
+        ]
+
+    async def handle_check(self) -> str:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            resp = await client.get("https://httpbin.org/status/200")
+            return f"🌐 接口状态码：HTTP {resp.status_code}"
+`,
+      };
+
+      const state = {
+        existingIds: new Set(),
+        uploadedFiles: [],
+        queueLoaded: false,
+        devsLoaded: false,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Theme sync with browse site
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        $('theme-toggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+        try { localStorage.setItem('ws_market_theme', theme); } catch (_) {}
+      }
+      const savedTheme = (() => { try { return localStorage.getItem('ws_market_theme'); } catch (_) { return null; } })();
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+      $('theme-toggle').addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      // Tab switching
+      function switchTab(tabName) {
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+        });
+        if (tabName === 'queue' && !state.queueLoaded) loadQueue();
+        if (tabName === 'developers' && !state.devsLoaded) loadDevelopers();
+      }
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // Preload existing plugin IDs to warn on duplicate ID
+      fetch('/api/plugins')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && Array.isArray(d.plugins)) {
+            state.existingIds = new Set(d.plugins.map((p) => p.id));
+            updateIdHint();
+          }
+        })
+        .catch(() => {});
+
+      function getCheckedValues(name) {
+        return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
+      }
+
+      function updateIdHint() {
+        const val = $('f-id').value.trim();
+        const hint = $('id-status');
+        if (!val) {
+          hint.textContent = '小写字母开头，仅含小写字母、数字和下划线';
+          hint.style.color = '';
+          return;
         }
-    }
-    </script>
-
-    <!-- 开发者中心 -->
-    <div id="dev-platform" class="max-w-4xl mx-auto px-4 py-12">
-        <div class="bg-white rounded-2xl card-shadow p-8">
-            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3">
-                <span class="text-3xl">👨‍💻</span> 开发者中心
-            </h2>
-            
-            <!-- 登录/注册 -->
-            <div id="dev-auth" class="mb-8">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                    <input type="text" id="dev-user" placeholder="用户名" class="border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none">
-                    <input type="password" id="dev-pass" placeholder="密码" class="border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none">
-                    <div class="flex gap-2">
-                        <button onclick="devLogin()" class="flex-1 gradient-bg text-white rounded-xl px-4 py-3 font-bold hover:opacity-90">登录</button>
-                        <button onclick="devRegister()" class="flex-1 bg-gray-200 text-gray-700 rounded-xl px-4 py-3 font-bold hover:bg-gray-300">注册</button>
-                    </div>
-                </div>
-                <div id="dev-status" class="text-sm text-gray-500"></div>
-            </div>
-
-            <!-- 开发者列表（登录后显示） -->
-            <div id="dev-panel" style="display:none;">
-                <h3 class="text-lg font-bold text-gray-700 mb-4">开发者列表</h3>
-                <div id="dev-list" class="space-y-2"></div>
-            </div>
-
-            <!-- 使用说明 -->
-            <div class="mt-8 bg-gray-50 rounded-xl p-6">
-                <h3 class="font-bold text-gray-700 mb-3">📖 如何成为开发者？</h3>
-                <ol class="list-decimal list-inside space-y-2 text-gray-600 text-sm">
-                    <li>在上方输入用户名和密码，点击<b>注册</b></li>
-                    <li>等待管理员审批（通常24小时内）</li>
-                    <li>审批通过后<b>登录</b>即可提交插件</li>
-                    <li>提交的插件会记录到你的名下</li>
-                </ol>
-            </div>
-        </div>
-    </div>
-
-    <script>
-    const DEV_API = '/api/developer';
-    let devToken = localStorage.getItem('dev_token') || '';
-
-    async function devLogin() {
-        const username = document.getElementById('dev-user').value.trim();
-        const password = document.getElementById('dev-pass').value.trim();
-        if (!username || !password) { alert('请输入用户名和密码'); return; }
-        try {
-            const resp = await fetch(DEV_API + '?action=login', {
-                method: 'POST', headers: {'Content-Type':'application/json'},
-                body: JSON.stringify({action:'login', username, password}),
-            });
-            const data = await resp.json();
-            if (data.success) {
-                devToken = data.token;
-                localStorage.setItem('dev_token', devToken);
-                document.getElementById('dev-status').innerHTML = '✅ 已登录: <b>' + data.username + '</b> (' + data.role + ')';
-                document.getElementById('dev-panel').style.display = 'block';
-                loadDevList();
-            } else {
-                document.getElementById('dev-status').innerHTML = '❌ ' + data.message;
-            }
-        } catch(e) { alert('登录失败: ' + e.message); }
-    }
-
-    async function devRegister() {
-        const username = document.getElementById('dev-user').value.trim();
-        const password = document.getElementById('dev-pass').value.trim();
-        if (!username || !password) { alert('请输入用户名和密码'); return; }
-        try {
-            const resp = await fetch(DEV_API + '?action=register', {
-                method: 'POST', headers: {'Content-Type':'application/json'},
-                body: JSON.stringify({action:'register', username, password}),
-            });
-            const data = await resp.json();
-            document.getElementById('dev-status').innerHTML = data.success ? '✅ ' + data.message : '❌ ' + data.message;
-        } catch(e) { alert('注册失败: ' + e.message); }
-    }
-
-    async function loadDevList() {
-        try {
-            const resp = await fetch(DEV_API + '?action=list', {
-                method: 'POST', headers: {'Content-Type':'application/json'},
-                body: JSON.stringify({action:'list'}),
-            });
-            const data = await resp.json();
-            const list = document.getElementById('dev-list');
-            if (!data.developers || data.developers.length === 0) {
-                list.innerHTML = '<div class="text-gray-400">暂无开发者</div>';
-                return;
-            }
-            let html = '';
-            for (const d of data.developers) {
-                const icon = d.role === 'super_admin' ? '👑' : d.role === 'admin' ? '🛡️' : '👨‍💻';
-                const statusColor = d.status === 'approved' ? 'text-green-500' : d.status === 'pending' ? 'text-yellow-500' : 'text-red-500';
-                html += '<div class="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3">';
-                html += '<div>' + icon + ' <b>' + d.username + '</b> <span class="' + statusColor + '">[' + d.status + ']</span> <span class="text-gray-400 text-sm">' + d.role + '</span></div>';
-                html += '<div class="text-sm text-gray-400">' + (d.plugins_count || 0) + '个插件</div>';
-                html += '</div>';
-            }
-            list.innerHTML = html;
-        } catch(e) { console.error(e); }
-    }
-
-    // 自动检查登录状态
-    (async function() {
-        if (devToken) {
-            try {
-                const resp = await fetch(DEV_API + '?action=verify', {
-                    method: 'POST', headers: {'Content-Type':'application/json'},
-                    body: JSON.stringify({action:'verify', token: devToken}),
-                });
-                const data = await resp.json();
-                if (data.success) {
-                    document.getElementById('dev-status').innerHTML = '✅ 已登录: <b>' + data.username + '</b> (' + data.role + ')';
-                    document.getElementById('dev-panel').style.display = 'block';
-                    loadDevList();
-                } else {
-                    localStorage.removeItem('dev_token');
-                    devToken = '';
-                }
-            } catch(e) {}
+        if (!/^[a-z][a-z0-9_]{1,63}$/.test(val)) {
+          hint.textContent = '格式不合法：须小写字母开头，仅含小写字母、数字、下划线（2-64位）';
+          hint.style.color = 'var(--red)';
+        } else if (state.existingIds.has(val) && !$('f-allow-update').checked) {
+          hint.textContent = '⚠ 该 ID 已存在于市场中；如需提交更新，请勾选下方「允许更新已有同名插件」';
+          hint.style.color = 'var(--amber)';
+        } else if (state.existingIds.has(val)) {
+          hint.textContent = '✓ 将作为已有插件的更新版本提交';
+          hint.style.color = 'var(--green)';
+        } else {
+          hint.textContent = '✓ 插件 ID 可用';
+          hint.style.color = 'var(--green)';
         }
+      }
+
+      function runPreflightCheck() {
+        const code = $('f-code').value;
+        const perms = new Set(getCheckedValues('permissions'));
+        const issues = [];
+
+        if (!code.trim()) {
+          issues.push('请填写 plugin.py 插件源码');
+        } else {
+          if (!/\bclass\s+[A-Za-z_][A-Za-z0-9_]*\s*\([^)]*\bPlugin\b[^)]*\)\s*:/.test(code)) {
+            issues.push('缺少继承自 Plugin 的插件类定义（class MyPlugin(Plugin):）');
+          }
+          if (/\b(?:import|from)\s+(?:os|sys|subprocess|importlib|multiprocessing|pickle|ctypes|builtins|inspect|runpy|webbrowser)\b/.test(code)) {
+            issues.push('检测到禁止导入的高危标准库（如 os / sys / subprocess / pickle 等）');
+          }
+          if (/\b(?:eval|exec|compile|__import__|getattr|setattr|delattr|globals|locals|vars)\s*\(/.test(code)) {
+            issues.push('检测到禁止的动态执行或自省调用（eval / exec / compile / getattr 等）');
+          }
+          if (!perms.has('network') && /\b(?:import|from)\s+(?:httpx|aiohttp|requests|urllib|http|socket)\b/.test(code)) {
+            issues.push('代码导入了网络模块，请在左侧权限声明中勾选「联网 (network)」');
+          }
+          if (!perms.has('filesystem') && /\b(?:import|from)\s+(?:pathlib|io|shutil|tempfile|glob|csv|zipfile)\b/.test(code)) {
+            issues.push('代码导入了文件模块，请在左侧权限声明中勾选「文件 (filesystem)」');
+          }
+          if (/\.strftime\s*\(\s*['"][^'"]*[^\x00-\x7F][^'"]*['"]\s*\)/.test(code)) {
+            issues.push('strftime() 格式串含中文字符（Windows 环境会报错），请改为 f-string 拼接年月日');
+          }
+        }
+
+        const box = $('preflight-box');
+        const list = $('preflight-list');
+        if (!issues.length) {
+          box.className = 'check-box ok';
+          list.innerHTML = '<li>✓ 已检测到新版 Plugin 基类，未发现明显高危导入或 Windows 兼容性问题。</li>';
+        } else {
+          box.className = 'check-box bad';
+          list.innerHTML = issues.map((iss) => `<li>✗ ${escapeHtml(iss)}</li>`).join('');
+        }
+        return issues;
+      }
+
+      // Initialize default template
+      $('f-code').value = TEMPLATES.tool;
+      runPreflightCheck();
+
+      document.querySelectorAll('[data-tpl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-tpl');
+          $('f-code').value = TEMPLATES[key] || TEMPLATES.tool;
+          // Auto-align network permission checkbox for convenience
+          const netBox = document.querySelector('input[name="permissions"][value="network"]');
+          if (netBox) netBox.checked = (key === 'network');
+          runPreflightCheck();
+        });
+      });
+
+      $('f-id').addEventListener('input', updateIdHint);
+      $('f-allow-update').addEventListener('change', updateIdHint);
+      $('f-code').addEventListener('input', runPreflightCheck);
+      document.querySelectorAll('input[name="permissions"]').forEach((el) => {
+        el.addEventListener('change', runPreflightCheck);
+      });
+
+      // Handle extra file attachments
+      $('f-assets').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 8);
+        state.uploadedFiles = [];
+        for (const f of files) {
+          if (f.size > 240 * 1024) continue;
+          const b64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const res = String(reader.result || '');
+              resolve(res.includes(',') ? res.split(',')[1] : '');
+            };
+            reader.readAsDataURL(f);
+          });
+          if (b64) {
+            state.uploadedFiles.push({
+              path: `assets/${f.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`,
+              content: b64,
+              encoding: 'base64',
+            });
+          }
+        }
+        $('assets-summary').textContent = state.uploadedFiles.length
+          ? `已就绪 ${state.uploadedFiles.length} 个附加文件：${state.uploadedFiles.map((x) => x.path).join(', ')}`
+          : '暂未附加额外文件（单个不超过 240KB）';
+      });
+
+      // Submit handler
+      $('submit-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const banner = $('submit-banner');
+        banner.className = 'banner';
+
+        const issues = runPreflightCheck();
+        const payload = {
+          id: $('f-id').value.trim(),
+          cn_name: $('f-cn-name').value.trim(),
+          author: $('f-author').value.trim(),
+          version: $('f-version').value.trim() || '1.0.0',
+          category: $('f-category').value,
+          triggers: $('f-triggers').value,
+          description: $('f-desc').value.trim(),
+          usage: $('f-usage').value.trim(),
+          full_description: $('f-usage').value.trim() || $('f-desc').value.trim(),
+          roles: getCheckedValues('roles'),
+          platforms: getCheckedValues('platforms'),
+          permissions: getCheckedValues('permissions'),
+          code: $('f-code').value,
+          allow_update: $('f-allow-update').checked,
+          files: state.uploadedFiles,
+          direct_publish: $('f-direct').checked,
+          admin_key: $('f-admin-key').value,
+        };
+
+        if (!payload.id || !payload.cn_name || !payload.author || !payload.description) {
+          banner.className = 'banner error show';
+          banner.textContent = '请先补全所有带 * 的必填项（插件 ID、中文名称、作者名、一句话简介）。';
+          return;
+        }
+        if (issues.length) {
+          banner.className = 'banner error show';
+          banner.textContent = '请先修正上方静态预检提示的问题后再提交。';
+          return;
+        }
+
+        const btn = $('submit-btn');
+        btn.disabled = true;
+        btn.textContent = payload.direct_publish ? '正在直发...' : '正在创建 PR...';
+
+        try {
+          const resp = await fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.success) {
+            const extra = Array.isArray(data.issues) && data.issues.length
+              ? `：${data.issues.join('；')}`
+              : '';
+            throw new Error((data.error || `HTTP ${resp.status}`) + extra);
+          }
+
+          banner.className = 'banner success show';
+          if (data.mode === 'pr' && data.pr_url) {
+            banner.innerHTML =
+              `<strong>🎉 ${escapeHtml(data.message)}</strong><br>` +
+              `<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">` +
+                `<a class="btn btn-primary btn-sm" href="${escapeHtml(data.pr_url)}" target="_blank" rel="noopener">查看 GitHub PR #${escapeHtml(String(data.pr_number))} ↗</a>` +
+                `<button type="button" class="btn btn-secondary btn-sm" id="goto-queue-btn">查看审核队列</button>` +
+              `</div>`;
+            const qBtn = $('goto-queue-btn');
+            if (qBtn) {
+              qBtn.addEventListener('click', () => {
+                state.queueLoaded = false;
+                switchTab('queue');
+              });
+            }
+          } else {
+            banner.innerHTML =
+              `<strong>🎉 ${escapeHtml(data.message)}</strong>` +
+              (data.repo_url ? ` <a style="text-decoration:underline;margin-left:8px;" href="${escapeHtml(data.repo_url)}" target="_blank" rel="noopener">查看仓库目录 ↗</a>` : '');
+          }
+          state.existingIds.add(payload.id);
+          updateIdHint();
+        } catch (err) {
+          banner.className = 'banner error show';
+          banner.textContent = `提交失败：${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = $('f-direct').checked ? '⚡ 维护者直发' : '🚀 提交审核 PR';
+        }
+      });
+
+      $('f-direct').addEventListener('change', () => {
+        $('submit-btn').textContent = $('f-direct').checked ? '⚡ 维护者直发' : '🚀 提交审核 PR';
+      });
+
+      // Queue tab
+      async function loadQueue() {
+        const container = $('queue-list');
+        container.innerHTML = '<div class="hint">正在从 GitHub 拉取最新 Pull Requests...</div>';
+        try {
+          const resp = await fetch('/api/developer?action=submissions', { cache: 'no-store' });
+          const data = await resp.json();
+          if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+          state.queueLoaded = true;
+          const items = data.submissions || [];
+          if (!items.length) {
+            container.innerHTML = '<div class="hint">目前还没有任何 PR 提交记录，欢迎提交第一个社区插件！</div>';
+            return;
+          }
+          container.innerHTML = items.map((pr) => {
+            const badgeCls = pr.state === 'merged' ? 'badge-merged' : (pr.state === 'open' ? 'badge-open' : 'badge-closed');
+            const badgeTxt = pr.state === 'merged' ? '✓ 已合并上线' : (pr.state === 'open' ? '⏳ 待审核' : '已关闭');
+            const dateStr = (pr.updated_at || pr.created_at || '').slice(0, 10);
+            return (
+              `<div class="row-card">` +
+                `<div style="min-width:0;flex:1;">` +
+                  `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">` +
+                    `<span class="badge ${badgeCls}">${badgeTxt}</span>` +
+                    `<strong style="font-size:14px;">#${escapeHtml(String(pr.number))} ${escapeHtml(pr.title)}</strong>` +
+                  `</div>` +
+                  `<div class="hint">发起者 @${escapeHtml(pr.author)} · 分支 <code>${escapeHtml(pr.head_ref)}</code> · 更新于 ${escapeHtml(dateStr)}</div>` +
+                `</div>` +
+                `<a class="btn btn-secondary btn-sm" href="${escapeHtml(pr.html_url)}" target="_blank" rel="noopener">前往 GitHub 审阅 ↗</a>` +
+              `</div>`
+            );
+          }).join('');
+        } catch (err) {
+          container.innerHTML = `<div class="banner error show">加载审核队列失败：${escapeHtml(err.message)}</div>`;
+        }
+      }
+      $('refresh-queue-btn').addEventListener('click', loadQueue);
+
+      // Developers tab
+      async function loadDevelopers() {
+        const container = $('devs-list');
+        container.innerHTML = '<div class="hint">正在加载开发者名录...</div>';
+        try {
+          const resp = await fetch('/api/developer?action=list', { cache: 'no-store' });
+          const data = await resp.json();
+          if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+          state.devsLoaded = true;
+          const devs = data.developers || [];
+          if (!devs.length) {
+            container.innerHTML = '<div class="hint">暂无公开开发者记录。</div>';
+            return;
+          }
+          container.innerHTML = devs.map((d) => {
+            const roleBadge = d.role === 'admin'
+              ? '<span class="badge badge-admin">维护者</span>'
+              : '<span class="badge badge-ok">社区开发者</span>';
+            return (
+              `<div class="row-card">` +
+                `<div>` +
+                  `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">` +
+                    `<strong>${escapeHtml(d.username)}</strong>${roleBadge}` +
+                  `</div>` +
+                  `<div class="hint">加入日期：${escapeHtml(d.created_at || '未知')} · 贡献插件：${escapeHtml(String(d.plugins_count || 0))} 个${d.github ? ` · GitHub @${escapeHtml(d.github)}` : ''}</div>` +
+                `</div>` +
+                (d.github ? `<a class="btn btn-secondary btn-sm" href="https://github.com/${encodeURIComponent(d.github)}" target="_blank" rel="noopener">主页 ↗</a>` : '') +
+              `</div>`
+            );
+          }).join('');
+        } catch (err) {
+          container.innerHTML = `<div class="banner error show">加载开发者名录失败：${escapeHtml(err.message)}</div>`;
+        }
+      }
+      $('refresh-devs-btn').addEventListener('click', loadDevelopers);
+
+      // Developer application form
+      $('apply-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const banner = $('apply-banner');
+        banner.className = 'banner';
+        const username = $('a-username').value.trim();
+        const github = $('a-github').value.trim();
+        const bio = $('a-bio').value.trim();
+        if (!username) {
+          banner.className = 'banner error show';
+          banner.textContent = '请填写开发者昵称。';
+          return;
+        }
+        const btn = $('apply-btn');
+        btn.disabled = true;
+        btn.textContent = '提交中...';
+        try {
+          const resp = await fetch('/api/developer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'apply', username, github, bio }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+          banner.className = 'banner success show';
+          banner.innerHTML =
+            `<strong>✓ ${escapeHtml(data.message)}</strong>` +
+            (data.issue_url ? ` <a style="text-decoration:underline;margin-left:6px;" href="${escapeHtml(data.issue_url)}" target="_blank" rel="noopener">查看申请 Issue ↗</a>` : '');
+          $('a-username').value = '';
+          $('a-github').value = '';
+          $('a-bio').value = '';
+        } catch (err) {
+          banner.className = 'banner error show';
+          banner.textContent = `提交失败：${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '提交名录申请';
+        }
+      });
     })();
-    </script>
-
+  </script>
 </body>
 </html>
-
