@@ -877,11 +877,16 @@
                 </span>
                 <span>Plugin v2 开发速查</span>
               </span>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/VBHC-UHY/whitesalary-plugins/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">
+                <span>阅读完整开发文档</span>
+                <svg class="svg-ic svg-ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
             </div>
             <ul style="margin-left:18px;font-size:13px;color:var(--text-secondary);display:flex;flex-direction:column;gap:5px;">
-              <li>继承 <code>from white_salary.core.plugins.base import Plugin, PluginMeta</code>，工具名推荐以 <code>plugin_</code> 开头，避免与内置工具重名。</li>
-              <li>纯本地插件不要导入 <code>os / sys / subprocess</code>，也不使用 <code>eval / exec / getattr</code>。</li>
-              <li>若需网络请求，请使用 <code>httpx</code> / <code>aiohttp</code> 并在权限中勾选 <code>network</code>。</li>
+              <li>继承 <code>from white_salary.core.plugins.base import Plugin, PluginMeta</code>，工具名推荐以 <code>plugin_</code> 开头，避免与内置 124 个工具重名。</li>
+              <li><strong>超时与异步红线</strong>：<code>on_message</code> 限时 3 秒、<code>on_load</code>/<code>on_reply</code> 限时 5 秒；严禁同步阻塞，长驻任务（如音乐播放）须非阻塞返回并在 <code>on_unload()</code> 释放资源。</li>
+              <li><strong>上下文只读接口</strong>：通过 <code>self.context</code> 可安全读取 <code>get_user_affinity</code>、<code>get_current_mood</code>、<code>search_memory</code>、<code>get_message_context</code>，禁止直接导入内部模块。</li>
+              <li><strong>安全筛查</strong>：绝对禁止 <code>os / sys / subprocess / ctypes / eval / exec / compile</code>；需联网、读写文件、线程或第三方库（如 <code>pygame</code>）请在权限中勾选对应声明。</li>
               <li>日期格式化请使用 ASCII <code>strftime("%Y-%m-%d")</code> 或 f-string 拼接年月日，避免 Windows 区域编码报错。</li>
             </ul>
             <pre class="guide-code">from white_salary.core.plugins.base import Plugin, PluginMeta
