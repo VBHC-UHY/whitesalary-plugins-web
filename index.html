@@ -1230,7 +1230,8 @@ class SampleNetworkPlugin(Plugin):
             return;
           }
           container.innerHTML = devs.map((d) => {
-            const roleBadge = d.role === 'admin'
+            const isMaintainer = ['admin', 'super_admin', 'maintainer'].includes(String(d.role || '').toLowerCase());
+            const roleBadge = isMaintainer
               ? '<span class="badge badge-admin">维护者</span>'
               : '<span class="badge badge-ok">社区开发者</span>';
             return (
